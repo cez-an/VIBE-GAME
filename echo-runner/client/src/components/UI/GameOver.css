@@ -1,0 +1,56 @@
+.gameover-screen {
+  gap: 30px;
+}
+
+.stats {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background: rgba(0, 0, 0, 0.7);
+  padding: 30px 50px;
+  border: 2px solid var(--neon-pink);
+  border-radius: 10px;
+  box-shadow: 0 0 20px var(--neon-pink);
+}
+
+.stat-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 40px;
+  font-size: 1.5rem;
+}
+
+.stat-label {
+  color: var(--neon-cyan);
+}
+
+.stat-value {
+  font-weight: 700;
+}
+
+.name-input-container {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  align-items: center;
+}
+
+.neon-input {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.1rem;
+  padding: 12px 25px;
+  background: rgba(0, 0, 0, 0.7);
+  border: 2px solid var(--neon-cyan);
+  color: var(--neon-cyan);
+  text-align: center;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.neon-input:focus {
+  box-shadow: 0 0 15px var(--neon-cyan);
+}
+
+.neon-input::placeholder {
+  color: rgba(0, 255, 255, 0.5);
+}

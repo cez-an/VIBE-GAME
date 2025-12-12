@@ -1,0 +1,15 @@
+.victory-screen {
+  gap: 40px;
+}
+
+.victory-message {
+  font-size: 1.8rem;
+  text-align: center;
+  color: var(--neon-yellow);
+  line-height: 1.8;
+}
+
+.victory-message p {
+  margin: 15px 0;
+  text-shadow: 0 0 10px var(--neon-yellow);
+}

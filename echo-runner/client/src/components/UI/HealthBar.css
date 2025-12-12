@@ -1,0 +1,12 @@
+.health-label {
+  font-size: 0.8rem;
+  margin-bottom: 5px;
+  color: var(--neon-cyan);
+}
+
+.health-text {
+  font-size: 0.9rem;
+  margin-top: 5px;
+  text-align: center;
+  color: var(--neon-cyan);
+}
