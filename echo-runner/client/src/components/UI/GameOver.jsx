@@ -9,6 +9,7 @@ function GameOver() {
     const [name, setName] = useState('');
     const [highScores, setHighScores] = useState([]);
     const [loadingScores, setLoadingScores] = useState(true);
+    const [isNewHighScore, setIsNewHighScore] = useState(false);
 
     // Fetch high scores when component mounts
     useEffect(() => {
@@ -17,7 +18,12 @@ function GameOver() {
                 const response = await fetch('http://localhost:3001/api/scores');
                 if (response.ok) {
                     const scores = await response.json();
-                    setHighScores(scores.slice(0, 5)); // Top 5 scores
+                    setHighScores(scores); // Top 3 scores from backend
+
+                    // Check if current score is a new high score
+                    if (scores.length === 0 || finalScore > scores[0].score) {
+                        setIsNewHighScore(true);
+                    }
                 }
             } catch (err) {
                 console.error('Failed to fetch high scores:', err);
@@ -26,7 +32,7 @@ function GameOver() {
             }
         };
         fetchHighScores();
-    }, []);
+    }, [finalScore]);
 
     const handleRetry = () => {
         console.log('Retry clicked - resetting game and starting new game');
@@ -79,6 +85,39 @@ function GameOver() {
 
     return (
         <div className="screen-overlay gameover-screen">
+            {/* New High Score Announcement */}
+            {isNewHighScore && (
+                <motion.div
+                    initial={{ opacity: 0, scale: 0.5, y: -100 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    transition={{
+                        duration: 0.8,
+                        type: 'spring',
+                        bounce: 0.5
+                    }}
+                    style={{
+                        position: 'absolute',
+                        top: '10%',
+                        left: '50%',
+                        transform: 'translateX(-50%)',
+                        zIndex: 1000
+                    }}
+                >
+                    <h1
+                        className="neon-glow"
+                        style={{
+                            color: 'var(--neon-yellow)',
+                            fontSize: '3em',
+                            textShadow: '0 0 20px var(--neon-yellow), 0 0 40px var(--neon-yellow), 0 0 60px var(--neon-yellow)',
+                            animation: 'pulse 1.5s ease-in-out infinite',
+                            marginBottom: '0'
+                        }}
+                    >
+                        🏆 NEW HIGH SCORE! 🏆
+                    </h1>
+                </motion.div>
+            )}
+
             <motion.div
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}

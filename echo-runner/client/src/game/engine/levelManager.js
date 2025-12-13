@@ -1,6 +1,6 @@
 // Level Manager - Handles wave progression and enemy spawning
 import { BeatWalker, PulseShooter, TempoCharger } from '../entities/enemies.js';
-import { XPOrb } from '../entities/projectiles.js';
+import { XPOrb, HealthPack } from '../entities/projectiles.js';
 
 class LevelManager {
   constructor() {
@@ -106,6 +106,17 @@ class LevelManager {
       orbs.push(new XPOrb(x + offsetX, y + offsetY, 1));
     }
     return orbs;
+  }
+
+  createHealthPacks(x, y) {
+    const healthPacks = [];
+    // 30% chance to drop a health pack
+    if (Math.random() < 0.3) {
+      const offsetX = (Math.random() - 0.5) * 30;
+      const offsetY = (Math.random() - 0.5) * 30;
+      healthPacks.push(new HealthPack(x + offsetX, y + offsetY, 25));
+    }
+    return healthPacks;
   }
 }
 

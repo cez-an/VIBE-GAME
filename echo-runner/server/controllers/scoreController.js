@@ -23,7 +23,7 @@ const submitScore = async (req, res) => {
 
 const getScores = async (req, res) => {
   try {
-    const scores = Score.getTopScores(10);
+    const scores = Score.getTopScores(3);
     res.json(scores);
   } catch (error) {
     console.error('Error getting scores:', error);

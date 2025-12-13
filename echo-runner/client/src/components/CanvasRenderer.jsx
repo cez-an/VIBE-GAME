@@ -7,7 +7,7 @@ import EchoRecorder from '../game/engine/echoRecorder';
 import LevelManager from '../game/engine/levelManager';
 import Player from '../game/entities/player';
 import Echo from '../game/entities/echo';
-import { Projectile, VibePulse } from '../game/entities/projectiles';
+import { Projectile, VibePulse, HealthPack } from '../game/entities/projectiles';
 import Collision from '../game/engine/collision';
 import ParticleSystem from '../game/effects/particles';
 import ScreenShake from '../game/effects/screenShake';
@@ -22,6 +22,7 @@ import pulseShooterSprite from '../assets/sprites/pulse-shooter.png';
 import tempoChargerSprite from '../assets/sprites/tempo-charger.png';
 import projectileSprite from '../assets/sprites/projectile.png';
 import xpOrbSprite from '../assets/sprites/xp-orb.png';
+import healthPackSprite from '../assets/sprites/health-pack.png';
 import gridBg from '../assets/backgrounds/grid.png';
 import gradientBg from '../assets/backgrounds/gradient.png';
 
@@ -37,6 +38,7 @@ function CanvasRenderer() {
         projectiles: [],
         vibePulses: [],
         xpOrbs: [],
+        healthPacks: [],
         inputManager: null,
         beatEngine: null,
         echoRecorder: null,
@@ -68,6 +70,7 @@ function CanvasRenderer() {
             projectiles: [],
             vibePulses: [],
             xpOrbs: [],
+            healthPacks: [],
             inputManager: null,
             beatEngine: null,
             echoRecorder: null,
@@ -93,6 +96,7 @@ function CanvasRenderer() {
                 tempocharger: tempoChargerSprite,
                 projectile: projectileSprite,
                 xpOrb: xpOrbSprite,
+                healthPack: healthPackSprite,
                 grid: gridBg,
                 gradient: gradientBg
             };
@@ -252,6 +256,10 @@ function CanvasRenderer() {
             game.xpOrbs.forEach(orb => orb.update(deltaTime));
             game.xpOrbs = game.xpOrbs.filter(orb => orb.isActive());
 
+            // Update health packs
+            game.healthPacks.forEach(pack => pack.update(deltaTime));
+            game.healthPacks = game.healthPacks.filter(pack => pack.isActive());
+
             // Collision detection
             handleCollisions();
 
@@ -303,9 +311,12 @@ function CanvasRenderer() {
                             proj.deactivate();
 
                             if (enemy.isDead()) {
+                                game.player.addScore(5);
                                 game.particleSystem.createExplosion(enemy.x, enemy.y, '#ff00ff');
                                 const orbs = game.levelManager.createXPOrbs(enemy.x, enemy.y, enemy.xpDrop);
                                 game.xpOrbs.push(...orbs);
+                                const healthPacks = game.levelManager.createHealthPacks(enemy.x, enemy.y);
+                                game.healthPacks.push(...healthPacks);
                                 game.levelManager.removeEnemy(enemy);
                             }
                         }
@@ -344,9 +355,12 @@ function CanvasRenderer() {
                             pulse.markHit(enemy);
 
                             if (enemy.isDead()) {
+                                game.player.addScore(5);
                                 game.particleSystem.createExplosion(enemy.x, enemy.y, '#ff00ff');
                                 const orbs = game.levelManager.createXPOrbs(enemy.x, enemy.y, enemy.xpDrop);
                                 game.xpOrbs.push(...orbs);
+                                const healthPacks = game.levelManager.createHealthPacks(enemy.x, enemy.y);
+                                game.healthPacks.push(...healthPacks);
                                 game.levelManager.removeEnemy(enemy);
                             }
                         }
@@ -378,6 +392,19 @@ function CanvasRenderer() {
                     const xp = orb.collect();
                     game.player.addXP(xp);
                     game.particleSystem.createSparkle(orb.x, orb.y);
+                }
+            });
+
+            // Health packs vs player
+            game.healthPacks.forEach(pack => {
+                const dx = pack.x - (game.player.x + game.player.width / 2);
+                const dy = pack.y - (game.player.y + game.player.height / 2);
+                const dist = Math.sqrt(dx * dx + dy * dy);
+
+                if (dist < 30) {
+                    const healAmount = pack.collect();
+                    game.player.heal(healAmount);
+                    game.particleSystem.createExplosion(pack.x, pack.y, '#00ff00', 15);
                 }
             });
 
@@ -416,6 +443,14 @@ function CanvasRenderer() {
                 if (game.images.xpOrb) {
                     const bounds = orb.getBounds();
                     ctx.drawImage(game.images.xpOrb, bounds.x - 12, bounds.y - 12, 24, 24);
+                }
+            });
+
+            // Render health packs
+            game.healthPacks.forEach(pack => {
+                if (game.images.healthPack) {
+                    const bounds = pack.getBounds();
+                    ctx.drawImage(game.images.healthPack, bounds.x - 12, bounds.y - 12, 24, 24);
                 }
             });
 
@@ -465,7 +500,21 @@ function CanvasRenderer() {
             // Render projectiles
             game.projectiles.forEach(proj => {
                 if (game.images.projectile) {
-                    ctx.drawImage(game.images.projectile, proj.x - 8, proj.y - 8, 16, 16);
+                    ctx.save();
+
+                    // Tint enemy projectiles red
+                    if (proj.owner === 'enemy') {
+                        ctx.globalCompositeOperation = 'multiply';
+                        ctx.fillStyle = '#ff0000';
+                        ctx.fillRect(proj.x - 8, proj.y - 8, 16, 16);
+                        ctx.globalCompositeOperation = 'lighter';
+                        ctx.drawImage(game.images.projectile, proj.x - 8, proj.y - 8, 16, 16);
+                    } else {
+                        // Player and echo projectiles - normal cyan color
+                        ctx.drawImage(game.images.projectile, proj.x - 8, proj.y - 8, 16, 16);
+                    }
+
+                    ctx.restore();
                 }
             });
 

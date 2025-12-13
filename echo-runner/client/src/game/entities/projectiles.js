@@ -130,4 +130,47 @@ class XPOrb {
   }
 }
 
-export { Projectile, VibePulse, XPOrb };
+// Health Pack - Collectible that restores player health
+class HealthPack {
+  constructor(x, y, healAmount = 25) {
+    this.x = x;
+    this.y = y;
+    this.healAmount = healAmount;
+    this.radius = 12;
+    this.active = true;
+    this.lifetime = 0;
+    this.maxLifetime = 10; // seconds before despawn
+    
+    // Floating animation
+    this.floatOffset = 0;
+    this.floatSpeed = 2;
+  }
+
+  update(deltaTime) {
+    this.lifetime += deltaTime;
+    this.floatOffset = Math.sin(this.lifetime * this.floatSpeed) * 5;
+    
+    if (this.lifetime > this.maxLifetime) {
+      this.active = false;
+    }
+  }
+
+  getBounds() {
+    return {
+      x: this.x,
+      y: this.y + this.floatOffset,
+      radius: this.radius
+    };
+  }
+
+  isActive() {
+    return this.active;
+  }
+
+  collect() {
+    this.active = false;
+    return this.healAmount;
+  }
+}
+
+export { Projectile, VibePulse, XPOrb, HealthPack };
